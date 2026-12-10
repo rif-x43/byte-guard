@@ -107,7 +107,7 @@ All ambiguities and choices are logged in [docs/decisions.md](docs/decisions.md)
 All code was reviewed, and every team member can explain every line.
 
 ## Team
-- <Rifat Ahsan Rif> — <Leader>
-- <Samiya Akther> — <Member>
-- <Shaheer Imam> — <Member>
-- <Zamilur Rahman> — <Member>
+- Rifat Ahsan Rif — Leader
+- Samiya Akther — Member
+- Shaheer Imam — Member
+- Zamilur Rahman — Member
