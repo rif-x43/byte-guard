@@ -1,0 +1,20 @@
+{
+  "id": "37-out-sum-60m",
+  "covers": [
+    "R55"
+  ],
+  "text": "If the total amount of the outgoing payments (transfers, MFS cash-outs, card payments or bill payments) the account already made in the 60 minutes before this one, not counting this one, is more than 100000 Taka, hold it for the analysts as mule activity, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "f.out_sum_60m",
+      "op": "gt",
+      "value": 100000
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

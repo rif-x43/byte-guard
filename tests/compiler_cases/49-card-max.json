@@ -1,0 +1,30 @@
+{
+  "id": "49-card-max",
+  "covers": [
+    "R55",
+    "R71"
+  ],
+  "text": "If both the largest amount among this card's card payments in the 120 minutes before this one, counting this payment too, is 50000 Taka or more, and the largest amount among this card's earlier card payments in the 30 minutes before this one is less than 500 Taka, decline it as card testing, freeze the account, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "all": [
+        {
+          "fact": "f.card_max_120m",
+          "op": "gte",
+          "value": 50000
+        },
+        {
+          "fact": "f.card_max_30m",
+          "op": "lt",
+          "value": 500
+        }
+      ]
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "CARD_TESTING",
+      "freeze": true
+    },
+    "stop": false
+  }
+}

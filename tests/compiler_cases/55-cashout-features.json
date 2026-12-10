@@ -1,0 +1,35 @@
+{
+  "id": "55-cashout-features",
+  "covers": [
+    "R55",
+    "R71"
+  ],
+  "text": "Decline it as mule activity and keep checking the rest when all of these are true: this account's MFS cash-outs in the 90 minutes before this one, counting this one too, went through 3 or more different agents; this account already made 2 or more MFS cash-outs in the 10 minutes before this one; and the customer already made 4 or more MFS cash-outs in the 60 minutes before this one.",
+  "expected": {
+    "when": {
+      "all": [
+        {
+          "fact": "f.agents_90m",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "fact": "f.cashouts_10m",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "fact": "f.cash_count_60m",
+          "op": "gte",
+          "value": 4
+        }
+      ]
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

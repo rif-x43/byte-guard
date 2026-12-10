@@ -1,0 +1,35 @@
+{
+  "id": "48-card-counts",
+  "covers": [
+    "R55",
+    "R62"
+  ],
+  "text": "Hold it for the analysts as card testing and keep checking the rest if any one of these is true: the card already made 4 or more card payments in the 10 minutes before this one, the card already made 6 or more card payments in the 15 minutes before this one, or the card already made 8 or more card payments in the 30 minutes before this one.",
+  "expected": {
+    "when": {
+      "any": [
+        {
+          "fact": "f.card_count_10m",
+          "op": "gte",
+          "value": 4
+        },
+        {
+          "fact": "f.card_txn_15m",
+          "op": "gte",
+          "value": 6
+        },
+        {
+          "fact": "f.card_30m",
+          "op": "gte",
+          "value": 8
+        }
+      ]
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "CARD_TESTING",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

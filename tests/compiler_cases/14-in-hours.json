@@ -1,0 +1,27 @@
+{
+  "id": "14-in-hours",
+  "covers": [
+    "R61",
+    "R73"
+  ],
+  "text": "If the hour a clock in Dhaka showed when this happened is one of 0, 1, 2, 3 or 4, hold it for the analysts as an account takeover, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "txn.hour",
+      "op": "in",
+      "value": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

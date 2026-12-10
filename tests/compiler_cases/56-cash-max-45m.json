@@ -1,0 +1,20 @@
+{
+  "id": "56-cash-max-45m",
+  "covers": [
+    "R55"
+  ],
+  "text": "If the largest amount among this account's earlier MFS cash-outs in the 45 minutes before this one is 25000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "f.cash_max_45m",
+      "op": "gte",
+      "value": 25000
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

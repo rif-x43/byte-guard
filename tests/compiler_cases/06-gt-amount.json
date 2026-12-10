@@ -1,0 +1,21 @@
+{
+  "id": "06-gt-amount",
+  "covers": [
+    "R49",
+    "R59"
+  ],
+  "text": "If the amount is more than 200000 Taka, hold it for the analysts as mule activity, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "event.amount",
+      "op": "gt",
+      "value": 200000
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

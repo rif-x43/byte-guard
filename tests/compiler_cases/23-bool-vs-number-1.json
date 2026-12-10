@@ -1,0 +1,21 @@
+{
+  "id": "23-bool-vs-number-1",
+  "covers": [
+    "R51",
+    "R58"
+  ],
+  "text": "If whether this is a transfer to a payee the customer has never paid before is equal to the number 1, decline it as an account takeover, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "counterparty.is_new",
+      "op": "eq",
+      "value": 1
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

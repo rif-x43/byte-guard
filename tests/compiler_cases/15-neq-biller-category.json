@@ -1,0 +1,21 @@
+{
+  "id": "15-neq-biller-category",
+  "covers": [
+    "R57",
+    "R60"
+  ],
+  "text": "If the category of the bill is something other than \"ELECTRICITY\", approve it with no fraud reason, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "event.biller_category",
+      "op": "neq",
+      "value": "ELECTRICITY"
+    },
+    "then": {
+      "decision": "APPROVE",
+      "reason": "NONE",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "50-last-memo-vs-last-out-memo",
+  "covers": [
+    "R55",
+    "R61"
+  ],
+  "text": "If either the memo of this account's latest earlier transfer contains any of these, ignoring case: \"gift\", or the memo of this account's latest earlier transfer or MFS cash-out contains any of these, ignoring case: \"Cash\", hold it for the analysts as a social engineering scam, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "any": [
+        {
+          "fact": "f.last_memo",
+          "op": "contains_any",
+          "value": [
+            "gift"
+          ]
+        },
+        {
+          "fact": "f.last_out_memo",
+          "op": "contains_any",
+          "value": [
+            "Cash"
+          ]
+        }
+      ]
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

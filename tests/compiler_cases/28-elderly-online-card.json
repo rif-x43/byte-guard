@@ -1,0 +1,29 @@
+{
+  "id": "28-elderly-online-card",
+  "covers": [
+    "R57"
+  ],
+  "text": "Decline it as a social engineering scam, and keep checking the rest, if the customer is one of our elderly customers and this is an online card payment.",
+  "expected": {
+    "when": {
+      "all": [
+        {
+          "fact": "event.customer.segment",
+          "op": "eq",
+          "value": "ELDERLY"
+        },
+        {
+          "fact": "event.entry_mode",
+          "op": "eq",
+          "value": "ONLINE"
+        }
+      ]
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

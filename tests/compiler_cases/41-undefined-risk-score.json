@@ -1,0 +1,21 @@
+{
+  "id": "41-undefined-risk-score",
+  "covers": [
+    "R52",
+    "D23"
+  ],
+  "text": "If the customer's risk score is more than 80, decline it as an account takeover, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "UNDEFINED",
+      "op": "gt",
+      "value": 80
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

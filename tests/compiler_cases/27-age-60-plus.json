@@ -1,0 +1,29 @@
+{
+  "id": "27-age-60-plus",
+  "covers": [
+    "R57"
+  ],
+  "text": "If the customer is aged 60 or more and the amount is 20000 Taka or more, hold it for the analysts as a social engineering scam, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "all": [
+        {
+          "fact": "event.customer.age_band",
+          "op": "eq",
+          "value": "60+"
+        },
+        {
+          "fact": "event.amount",
+          "op": "gte",
+          "value": 20000
+        }
+      ]
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

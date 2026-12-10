@@ -1,0 +1,20 @@
+{
+  "id": "31-geo-not-home",
+  "covers": [
+    "R79"
+  ],
+  "text": "If whether this payment was made in the customer's usual city or district is false, hold it for the analysts as an account takeover, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "txn.geo_is_home",
+      "op": "eq",
+      "value": false
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

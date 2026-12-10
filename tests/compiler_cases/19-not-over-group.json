@@ -1,0 +1,33 @@
+{
+  "id": "19-not-over-group",
+  "covers": [
+    "R48",
+    "R60",
+    "R62"
+  ],
+  "text": "If it is not the case that both the transfer was sent by NPSB and the amount is 10000 Taka or less, hold it for the analysts with no fraud reason, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "not": {
+        "all": [
+          {
+            "fact": "event.rail",
+            "op": "eq",
+            "value": "NPSB"
+          },
+          {
+            "fact": "event.amount",
+            "op": "lte",
+            "value": 10000
+          }
+        ]
+      }
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "NONE",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

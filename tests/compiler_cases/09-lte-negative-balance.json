@@ -1,0 +1,22 @@
+{
+  "id": "09-lte-negative-balance",
+  "covers": [
+    "R56",
+    "R59",
+    "R78"
+  ],
+  "text": "If what the customer could still spend from the account just before this event is -5 Taka or less, decline it with no fraud reason, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "account.balance",
+      "op": "lte",
+      "value": -5
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "NONE",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

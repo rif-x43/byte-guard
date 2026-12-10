@@ -1,0 +1,21 @@
+{
+  "id": "60-approve-stop",
+  "covers": [
+    "R44",
+    "R64"
+  ],
+  "text": "If the salary was paid by \"ACME Ltd\", approve it with no fraud reason, and don't check any further rules.",
+  "expected": {
+    "when": {
+      "fact": "event.source",
+      "op": "eq",
+      "value": "ACME Ltd"
+    },
+    "then": {
+      "decision": "APPROVE",
+      "reason": "NONE",
+      "freeze": false
+    },
+    "stop": true
+  }
+}

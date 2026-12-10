@@ -1,0 +1,20 @@
+{
+  "id": "08-lt-account-age",
+  "covers": [
+    "R59"
+  ],
+  "text": "If the number of days since the customer's account was opened is less than 30, hold it for the analysts as mule activity, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "event.customer.account_age_days",
+      "op": "lt",
+      "value": 30
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

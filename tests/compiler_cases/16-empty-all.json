@@ -1,0 +1,19 @@
+{
+  "id": "16-empty-all",
+  "covers": [
+    "R48",
+    "R61"
+  ],
+  "text": "If all of an empty list of conditions are met, which is always true, approve it with no fraud reason, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "all": []
+    },
+    "then": {
+      "decision": "APPROVE",
+      "reason": "NONE",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "46-payers-60m",
+  "covers": [
+    "R55",
+    "R71"
+  ],
+  "text": "If the payee's account received transfers from 5 or more different accounts in the 60 minutes before this one, not counting this transfer, hold it for the analysts as mule activity, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "f.payers_60m",
+      "op": "gte",
+      "value": 5
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": false
+  }
+}
