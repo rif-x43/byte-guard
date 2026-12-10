@@ -1,0 +1,577 @@
+[
+  {
+    "id": "CC-precedence-and-or-conflict",
+    "covers": [
+      "R101",
+      "R102"
+    ],
+    "text": "if (a AND b OR c) then ...",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "AND operator has higher precedence than OR operator.",
+            "op": "precedence",
+            "value": "higher"
+          }
+        ]
+      },
+      "then": {
+        "decision": "true",
+        "reason": "Logical AND must be evaluated before OR.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-scope-all-any-ambiguity",
+    "covers": [
+      "R205",
+      "R206"
+    ],
+    "text": "all (x in list) and any (y in set) if condition",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "The scope of 'all' and 'any' must be clearly defined.",
+            "op": "scope",
+            "value": "explicit"
+          }
+        ]
+      },
+      "then": {
+        "decision": "error",
+        "reason": "Ambiguous scope usage of universal/existential quantifiers.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-implicit-conversion-integer-float",
+    "covers": [
+      "R310",
+      "R311"
+    ],
+    "text": "let result = 5 + 2.5;",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Implicit conversion from integer to float is allowed.",
+            "op": "conversion",
+            "value": "float"
+          }
+        ]
+      },
+      "then": {
+        "decision": "success",
+        "reason": "Integer literal promoted to float for arithmetic operation.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-keyword-conflict-type-alias",
+    "covers": [
+      "R450",
+      "R451"
+    ],
+    "text": "type keyword_alias = string;",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Keyword 'type' conflicts with user-defined alias.",
+            "op": "keyword_conflict",
+            "value": "type"
+          }
+        ]
+      },
+      "then": {
+        "decision": "error",
+        "reason": "Reserved keyword 'type' cannot be used as an identifier.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-ternary-operator-scope",
+    "covers": [
+      "R501",
+      "R502"
+    ],
+    "text": "condition ? value_true : value_false;",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "The scope of the ternary operator is limited to the current expression.",
+            "op": "scope",
+            "value": "local"
+          }
+        ]
+      },
+      "then": {
+        "decision": "success",
+        "reason": "Valid ternary expression structure.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-mutable-capture-in-closure",
+    "covers": [
+      "R610",
+      "R611"
+    ],
+    "text": "function createClosure(mutableVar) { return () => mutableVar++; };",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Closure capturing mutable variable must enforce reference semantics.",
+            "op": "reference",
+            "value": "mutable"
+          }
+        ]
+      },
+      "then": {
+        "decision": "success",
+        "reason": "Closure correctly captures and modifies the external variable.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-function-overload-ambiguity",
+    "covers": [
+      "R701",
+      "R702"
+    ],
+    "text": "func calculate(int i) -> int; func calculate(float f) -> float;",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Ambiguous function call resolution between overloaded signatures.",
+            "op": "resolution",
+            "value": "ambiguous"
+          }
+        ]
+      },
+      "then": {
+        "decision": "error",
+        "reason": "Compiler cannot select a unique overload for a given call.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-null-coalescing-chaining",
+    "covers": [
+      "R800",
+      "R801"
+    ],
+    "text": "let value = obj?.prop ?? defaultValue;",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Null coalescing '??' correctly follows optional chaining '?'.",
+            "op": "chaining",
+            "value": "valid"
+          }
+        ]
+      },
+      "then": {
+        "decision": "success",
+        "reason": "Safely retrieves property or falls back to default value.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-pointer-arithmetic-bounds",
+    "covers": [
+      "R910",
+      "R911"
+    ],
+    "text": "int* ptr = array; ptr++; // Boundary violation check",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Pointer arithmetic must check array bounds.",
+            "op": "safety",
+            "value": "bounds_check"
+          }
+        ]
+      },
+      "then": {
+        "decision": "error",
+        "reason": "Out-of-bounds memory access detected.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-untyped-return-value-propagation",
+    "covers": [
+      "R110",
+      "R111"
+    ],
+    "text": "function process() { return data; }",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Untyped return value must propagate its ambiguity.",
+            "op": "type_flow",
+            "value": "ambiguous"
+          }
+        ]
+      },
+      "then": {
+        "decision": "warn",
+        "reason": "Type inference is ambiguous; requires explicit typing.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-complex-conditional-logic",
+    "covers": [
+      "R120",
+      "R121"
+    ],
+    "text": "if (A and (B or C) and not D) then ...",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Complex boolean logic must resolve operator binding correctly.",
+            "op": "binding",
+            "value": "strict"
+          }
+        ]
+      },
+      "then": {
+        "decision": "success",
+        "reason": "Logical expressions evaluated according to standard precedence rules.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-zero-value-vs-null-distinctness",
+    "covers": [
+      "R220",
+      "R221"
+    ],
+    "text": "if (val == 0) then ... // where val could be null",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Zero value and null value must be treated as distinct.",
+            "op": "comparison",
+            "value": "strict"
+          }
+        ]
+      },
+      "then": {
+        "decision": "error",
+        "reason": "Weak comparison used; potential type confusion.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-type-coercion-overflow",
+    "covers": [
+      "R330",
+      "R331"
+    ],
+    "text": "long_int + large_float_value;",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Type coercion must handle potential numerical overflow/loss of precision.",
+            "op": "overflow",
+            "value": "detect"
+          }
+        ]
+      },
+      "then": {
+        "decision": "warn",
+        "reason": "Potential loss of precision during numeric operation.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-interface-declaration-conflict",
+    "covers": [
+      "R440",
+      "R441"
+    ],
+    "text": "interface I1 { func f(); } class C implements I1 { ... };",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Class implementation must strictly adhere to interface signatures.",
+            "op": "implementation",
+            "value": "strict"
+          }
+        ]
+      },
+      "then": {
+        "decision": "success",
+        "reason": "Class successfully implements all required interface methods.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-anonymous-function-scope",
+    "covers": [
+      "R600",
+      "R601"
+    ],
+    "text": "let x = 10; function() { return x * 2; };",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Anonymous function must correctly capture outer scope variables.",
+            "op": "closure",
+            "value": "reference"
+          }
+        ]
+      },
+      "then": {
+        "decision": "success",
+        "reason": "Variable 'x' is correctly accessed within the function closure.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-optional-argument-default-conflict",
+    "covers": [
+      "R710",
+      "R711"
+    ],
+    "text": "func call(arg: T = null); func call(arg: T) {} // Duplicate signature attempt",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Default arguments must not conflict with overloaded signatures.",
+            "op": "overload",
+            "value": "conflict"
+          }
+        ]
+      },
+      "then": {
+        "decision": "error",
+        "reason": "Conflicting function signatures found.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-weak-equality-type-mismatch",
+    "covers": [
+      "R810",
+      "R811"
+    ],
+    "text": "if (string_val == integer_val) then ...",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Type coercion during weak equality check can lead to unintended matches.",
+            "op": "coercion",
+            "value": "weak"
+          }
+        ]
+      },
+      "then": {
+        "decision": "warn",
+        "reason": "Weak equality comparison should be avoided for type safety.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-unrestricted-recursion-depth",
+    "covers": [
+      "R990",
+      "R991"
+    ],
+    "text": "function recurse() { recurse(); }",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Recursive function must respect system call stack limits.",
+            "op": "safety",
+            "value": "stack_limit"
+          }
+        ]
+      },
+      "then": {
+        "decision": "error",
+        "reason": "Infinite recursion detected, leading to stack overflow.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-short-circuit-negation-logic",
+    "covers": [
+      "R130",
+      "R131"
+    ],
+    "text": "if (!(A AND B)) then ...",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Negation must correctly distribute over logical connectors (De Morgan's Laws).",
+            "op": "logic",
+            "value": "de_morgan"
+          }
+        ]
+      },
+      "then": {
+        "decision": "success",
+        "reason": "Logical short-circuiting correctly applied.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-complex-struct-assignment",
+    "covers": [
+      "R140",
+      "R141"
+    ],
+    "text": "Struct S1 = new Struct { field1: 1, field2: { subField: 2 } };",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Deep structure assignment must traverse nested types correctly.",
+            "op": "assignment",
+            "value": "deep_copy"
+          }
+        ]
+      },
+      "then": {
+        "decision": "success",
+        "reason": "Complex nested structure assignment completed successfully.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-implicit-interface-compliance",
+    "covers": [
+      "R460",
+      "R461"
+    ],
+    "text": "class C implements I { public f() {} };",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Implicit implementation of an interface method.",
+            "op": "compliance",
+            "value": "implicit"
+          }
+        ]
+      },
+      "then": {
+        "decision": "success",
+        "reason": "Class adheres to the interface contract without explicit keyword.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-variable-shadowing-inner-scope",
+    "covers": [
+      "R510",
+      "R511"
+    ],
+    "text": "let x = 5; function inner() { let x = 10; return x; };",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Inner scope variable declaration must correctly shadow outer scope.",
+            "op": "scope",
+            "value": "shadowing"
+          }
+        ]
+      },
+      "then": {
+        "decision": "success",
+        "reason": "Inner function correctly accesses its local variable 'x'.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  },
+  {
+    "id": "CC-multiple-parameter-type-mismatch",
+    "covers": [
+      "R720",
+      "R721"
+    ],
+    "text": "func sum(a: int, b: string) -> Result;",
+    "expected": {
+      "when": {
+        "all": [
+          {
+            "fact": "Mismatched types for multiple parameters in a function call.",
+            "op": "type_check",
+            "value": "multiple_error"
+          }
+        ]
+      },
+      "then": {
+        "decision": "error",
+        "reason": "Function signature requires integer and string, received type mismatch.",
+        "freeze": false
+      },
+      "stop": false
+    }
+  }
+]
