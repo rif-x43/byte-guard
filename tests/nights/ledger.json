@@ -36,13 +36,13 @@
                 "id": "R-HOLD",
                 "priority": 10,
                 "enabled": true,
-                "text": "HOLD_BIG"
+                "text": "If the amount is at least 20000 Taka, hold it for the analysts as mule activity, and keep checking the rest."
               },
               {
                 "id": "R-FREEZE",
                 "priority": 20,
                 "enabled": true,
-                "text": "DECLINE_FREEZE_HUGE"
+                "text": "If the amount is at least 70000 Taka, decline it as an account takeover and freeze the account, and don't check any further rules."
               }
             ]
           }
