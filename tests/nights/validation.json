@@ -1,0 +1,414 @@
+{
+  "night": "validation",
+  "deliveries": [
+    {
+      "event": {
+        "session_id": "T-validation-before-start",
+        "seq": 2,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T23:01:00+06:00",
+        "received_at": "2026-12-10T23:01:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 10,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 400,
+      "body": {
+        "error": "UNKNOWN_SESSION"
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-validation",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-10T22:30:00+06:00",
+        "received_at": "2026-12-10T22:30:01+06:00",
+        "config": {
+          "night_start": "2026-12-10T22:30:00+06:00",
+          "night_end": "2026-12-11T04:00:00+06:00",
+          "hold_capacity_per_hour": 5,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-1",
+              "customer_id": "C-1",
+              "balance": 100000
+            }
+          ],
+          "rules": {
+            "version": "V-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": []
+          }
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": ["NONE"],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": "{bad",
+      "wave": "raw",
+      "status": 400,
+      "body": {
+        "error": "MALFORMED_JSON"
+      }
+    },
+    {
+      "event": "[1]",
+      "wave": "raw",
+      "status": 400,
+      "body": {
+        "error": "MALFORMED_JSON"
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-validation",
+        "seq": 2,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T23:02:00+06:00",
+        "received_at": "2026-12-10T23:02:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": "5",
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 400,
+      "body": {
+        "error": "INVALID_FIELD"
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-validation",
+        "seq": 2,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T23:02:00+06:00",
+        "received_at": "2026-12-10T23:02:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": true,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 400,
+      "body": {
+        "error": "INVALID_FIELD"
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-validation",
+        "seq": 2,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T23:02:00+06:00",
+        "received_at": "2026-12-10T23:02:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 0,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 400,
+      "body": {
+        "error": "INVALID_FIELD"
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-validation",
+        "seq": 2,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T23:02:00+06:00",
+        "received_at": "2026-12-10T23:02:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": -1,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 400,
+      "body": {
+        "error": "INVALID_FIELD"
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-validation",
+        "seq": 2,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T23:02:00+06:00",
+        "received_at": "2026-12-10T23:02:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 10,
+        "rail": "SWIFT",
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "X-1",
+          "bank": "Bank",
+          "name": "Payee",
+          "first_seen": null
+        }
+      },
+      "wave": "seq",
+      "status": 400,
+      "body": {
+        "error": "INVALID_FIELD"
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-validation",
+        "seq": 2,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10 23:02",
+        "received_at": "2026-12-10T23:02:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 10,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 400,
+      "body": {
+        "error": "INVALID_FIELD"
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-validation",
+        "seq": 2,
+        "type": "NOPE",
+        "ts": "2026-12-10T23:02:00+06:00",
+        "received_at": "2026-12-10T23:02:01+06:00"
+      },
+      "wave": "seq",
+      "status": 400,
+      "body": {
+        "error": "UNKNOWN_TYPE"
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-validation",
+        "seq": 2,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T23:02:00+06:00",
+        "received_at": "2026-12-10T23:02:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 10,
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 400,
+      "body": {
+        "error": "MISSING_FIELD"
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-validation",
+        "seq": 2,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T23:02:00+06:00",
+        "received_at": "2026-12-10T23:02:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": null,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 400,
+      "body": {
+        "error": "MISSING_FIELD"
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-validation",
+        "seq": 2,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T23:02:00+06:00",
+        "received_at": "2026-12-10T23:02:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-404",
+        "amount": 10,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 400,
+      "body": {
+        "error": "UNKNOWN_ACCOUNT"
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-validation",
+        "seq": 2,
+        "type": "TRANSFER",
+        "ts": "2026-12-10T23:02:00+06:00",
+        "received_at": "2026-12-10T23:02:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 10,
+        "rail": "INTERNAL",
+        "device_id": "D-1",
+        "geo": "Dhaka",
+        "counterparty": {
+          "account_id": "A-404",
+          "bank": "Bank",
+          "name": "Payee",
+          "first_seen": null
+        }
+      },
+      "wave": "seq",
+      "status": 400,
+      "body": {
+        "error": "UNKNOWN_ACCOUNT"
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-validation",
+        "seq": 2,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T23:02:00+06:00",
+        "received_at": "2026-12-10T23:02:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "SALARIED",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 10,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": ["NONE"],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 99990
+      }
+    }
+  ]
+}
