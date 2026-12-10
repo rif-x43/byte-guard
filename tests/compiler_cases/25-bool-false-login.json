@@ -1,0 +1,20 @@
+{
+  "id": "25-bool-false-login",
+  "covers": [
+    "R58"
+  ],
+  "text": "If whether the login worked is false, hold it for the analysts as an account takeover, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "event.success",
+      "op": "eq",
+      "value": false
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "32-pct-of-monthly-avg",
+  "covers": [
+    "R77"
+  ],
+  "text": "If the amount, as a whole percentage of the customer's average monthly outgoing amount, is 500 or more, hold it for the analysts as a dormant reactivation. Keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "txn.amount_pct_of_monthly_avg",
+      "op": "gte",
+      "value": 500
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "DORMANT_REACTIVATION",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

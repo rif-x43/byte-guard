@@ -1,0 +1,21 @@
+{
+  "id": "26-eq-null",
+  "covers": [
+    "R50",
+    "R58"
+  ],
+  "text": "If the date this customer first paid this payee is equal to null, approve it with no fraud reason, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "event.counterparty.first_seen",
+      "op": "eq",
+      "value": null
+    },
+    "then": {
+      "decision": "APPROVE",
+      "reason": "NONE",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

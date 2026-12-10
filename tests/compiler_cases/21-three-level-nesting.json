@@ -1,0 +1,48 @@
+{
+  "id": "21-three-level-nesting",
+  "covers": [
+    "R48",
+    "R62"
+  ],
+  "text": "Decline it as mule activity and don't check any further rules when all of these are true: it's a transfer to a payee this customer has never paid before, and either the amount is more than 100000 Taka or both the transfer was sent by BEFTN and the payee's account received transfers from 3 or more different accounts in the 60 minutes before this one, counting this transfer too.",
+  "expected": {
+    "when": {
+      "all": [
+        {
+          "fact": "counterparty.is_new",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "any": [
+            {
+              "fact": "event.amount",
+              "op": "gt",
+              "value": 100000
+            },
+            {
+              "all": [
+                {
+                  "fact": "event.rail",
+                  "op": "eq",
+                  "value": "BEFTN"
+                },
+                {
+                  "fact": "f.senders_to_cp_60m",
+                  "op": "gte",
+                  "value": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": true
+  }
+}

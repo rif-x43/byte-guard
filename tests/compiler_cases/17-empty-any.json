@@ -1,0 +1,19 @@
+{
+  "id": "17-empty-any",
+  "covers": [
+    "R48",
+    "R61"
+  ],
+  "text": "If any one of an empty list of conditions is met, which is never true, decline it as an account takeover, freeze the account, and don't check any further rules.",
+  "expected": {
+    "when": {
+      "any": []
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": true
+    },
+    "stop": true
+  }
+}

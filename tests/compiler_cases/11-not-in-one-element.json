@@ -1,0 +1,22 @@
+{
+  "id": "11-not-in-one-element",
+  "covers": [
+    "R61"
+  ],
+  "text": "If the merchant's country is none of these: \"BD\", decline it as card testing, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "event.merchant.country",
+      "op": "not_in",
+      "value": [
+        "BD"
+      ]
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "CARD_TESTING",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

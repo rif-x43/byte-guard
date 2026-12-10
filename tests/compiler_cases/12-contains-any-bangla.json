@@ -1,0 +1,27 @@
+{
+  "id": "12-contains-any-bangla",
+  "covers": [
+    "R49",
+    "R57",
+    "R61"
+  ],
+  "text": "If the memo the customer wrote on this payment contains any of these, ignoring case: \"lottery\", \"prize\", \"পুরস্কার\", \"taka pathao\", hold it for the analysts as a social engineering scam, and don't check any further rules.",
+  "expected": {
+    "when": {
+      "fact": "event.memo",
+      "op": "contains_any",
+      "value": [
+        "lottery",
+        "prize",
+        "পুরস্কার",
+        "taka pathao"
+      ]
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+    },
+    "stop": true
+  }
+}

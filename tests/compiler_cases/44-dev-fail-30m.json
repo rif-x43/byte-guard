@@ -1,0 +1,21 @@
+{
+  "id": "44-dev-fail-30m",
+  "covers": [
+    "R55",
+    "R69"
+  ],
+  "text": "If the device used had 3 or more failed logins, by anyone, in the 30 minutes before this event, hold it for the analysts as an account takeover, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "f.dev_fail_30m",
+      "op": "gte",
+      "value": 3
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

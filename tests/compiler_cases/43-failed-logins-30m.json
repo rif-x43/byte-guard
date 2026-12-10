@@ -1,0 +1,20 @@
+{
+  "id": "43-failed-logins-30m",
+  "covers": [
+    "R55"
+  ],
+  "text": "If the customer failed to log in 4 or more times in the 30 minutes before this event, decline it as an account takeover, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "f.failed_logins_30m",
+      "op": "gte",
+      "value": 4
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

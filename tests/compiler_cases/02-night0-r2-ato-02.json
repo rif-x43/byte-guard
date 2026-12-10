@@ -1,0 +1,46 @@
+{
+  "id": "02-night0-r2-ato-02",
+  "covers": [
+    "R54",
+    "R55",
+    "R62",
+    "R64"
+  ],
+  "text": "Decline it as an account takeover and freeze the account when three things come together: the customer's latest SIM swap was 60 minutes ago or less, it's a transfer to a payee this customer has never paid before, and either the amount is at least 50000 Taka or this account already made at least 1 outgoing payment (a transfer, MFS cash-out, card payment or bill payment) in the 10 minutes before this one. Once that matches, don't check any further rules.",
+  "expected": {
+    "when": {
+      "all": [
+        {
+          "fact": "f.mins_since_sim_swap",
+          "op": "lte",
+          "value": 60
+        },
+        {
+          "fact": "counterparty.is_new",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "any": [
+            {
+              "fact": "event.amount",
+              "op": "gte",
+              "value": 50000
+            },
+            {
+              "fact": "f.out_count_10m",
+              "op": "gte",
+              "value": 1
+            }
+          ]
+        }
+      ]
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": true
+    },
+    "stop": true
+  }
+}

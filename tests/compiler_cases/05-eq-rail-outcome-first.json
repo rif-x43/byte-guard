@@ -1,0 +1,21 @@
+{
+  "id": "05-eq-rail-outcome-first",
+  "covers": [
+    "R57",
+    "R64"
+  ],
+  "text": "Approve it with no fraud reason and keep checking the rest if the transfer was sent by INTERNAL.",
+  "expected": {
+    "when": {
+      "fact": "event.rail",
+      "op": "eq",
+      "value": "INTERNAL"
+    },
+    "then": {
+      "decision": "APPROVE",
+      "reason": "NONE",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

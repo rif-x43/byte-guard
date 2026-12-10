@@ -1,0 +1,20 @@
+{
+  "id": "36-out-count-20m",
+  "covers": [
+    "R55"
+  ],
+  "text": "If the account already made 3 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 20 minutes before this one, hold it for the analysts as mule activity, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "f.out_count_20m",
+      "op": "gte",
+      "value": 3
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

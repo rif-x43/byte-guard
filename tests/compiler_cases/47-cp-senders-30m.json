@@ -1,0 +1,21 @@
+{
+  "id": "47-cp-senders-30m",
+  "covers": [
+    "R55",
+    "R71"
+  ],
+  "text": "If the payee's account received transfers from 3 or more different accounts in the 30 minutes before this one, counting this transfer too, decline it as mule activity, and don't check any further rules.",
+  "expected": {
+    "when": {
+      "fact": "f.cp_senders_30m",
+      "op": "gte",
+      "value": 3
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": true
+  }
+}

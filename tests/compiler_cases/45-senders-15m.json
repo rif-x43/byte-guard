@@ -1,0 +1,21 @@
+{
+  "id": "45-senders-15m",
+  "covers": [
+    "R55",
+    "R71"
+  ],
+  "text": "If the payee's account received transfers from 4 or more different accounts in the 15 minutes before this one, counting this transfer too, hold it for the analysts as mule activity, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "f.senders_15m",
+      "op": "gte",
+      "value": 4
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

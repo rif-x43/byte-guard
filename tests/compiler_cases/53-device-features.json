@@ -1,0 +1,35 @@
+{
+  "id": "53-device-features",
+  "covers": [
+    "R55",
+    "R69"
+  ],
+  "text": "Hold it for the analysts as an account takeover and keep checking the rest when any one of these is true: the customer logged in from 3 or more different devices in the 60 minutes before this event; the device used was used for logins or transfers by 2 or more different customers in the 60 minutes before this event; or the device used made 2 or more transfers or MFS cash-outs of 10000 Taka or more in the 60 minutes before this event.",
+  "expected": {
+    "when": {
+      "any": [
+        {
+          "fact": "f.devices_60m",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "fact": "f.dev_people_60m",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "fact": "f.dev_big_60m",
+          "op": "gte",
+          "value": 2
+        }
+      ]
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

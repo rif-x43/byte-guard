@@ -1,0 +1,20 @@
+{
+  "id": "30-confirmed-fraud-payee",
+  "covers": [
+    "R75"
+  ],
+  "text": "If the bank's analysts have confirmed this payee as a fraudster, decline it as mule activity, freeze the account, and don't check any further rules.",
+  "expected": {
+    "when": {
+      "fact": "counterparty.confirmed_fraud",
+      "op": "eq",
+      "value": true
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "MULE_ACTIVITY",
+      "freeze": true
+    },
+    "stop": true
+  }
+}

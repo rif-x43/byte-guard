@@ -1,0 +1,21 @@
+{
+  "id": "38-out-sum-30m-inc",
+  "covers": [
+    "R55",
+    "R71"
+  ],
+  "text": "If the total amount of the outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from this account in the 30 minutes before this one, counting this payment too, is 200000 Taka or more, decline it as mule activity, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "f.out_sum_30m_inc",
+      "op": "gte",
+      "value": 200000
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

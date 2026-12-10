@@ -1,0 +1,20 @@
+{
+  "id": "33-first-seen-days",
+  "covers": [
+    "R74"
+  ],
+  "text": "If the customer first paid this payee 2 or fewer calendar days ago, counted on a calendar in Dhaka, approve it with no fraud reason, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "counterparty.first_seen_days",
+      "op": "lte",
+      "value": 2
+    },
+    "then": {
+      "decision": "APPROVE",
+      "reason": "NONE",
+      "freeze": false
+    },
+    "stop": false
+  }
+}
