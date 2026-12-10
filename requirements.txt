@@ -1,0 +1,6 @@
+# Exact pins of what the service imports at runtime (dev/test deps live in pyproject.toml).
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+openai==3.66.0
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.10

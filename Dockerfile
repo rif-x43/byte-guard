@@ -1,9 +1,8 @@
 FROM python:3.12-slim
 WORKDIR /srv
-RUN pip install --no-cache-dir uv
-COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
-ENV PORT=8000
-# D3: exactly ONE worker - all night state lives in this process's memory
-CMD ["sh", "-c", "uv run --no-dev uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --workers 1 --timeout-keep-alive 75"]
+# D3: exactly ONE worker - all night state lives in this process's memory.
+# Shell form so $PORT (set by Railway) expands; 8000 locally.
+CMD ["/bin/sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --timeout-keep-alive 75"]

@@ -5,12 +5,15 @@ events of a night are processed strictly one after another, in seq order (D4).
 """
 import asyncio
 import json
+import logging
 
 from app import compiler
 from app.pipeline import Night, ack
 from app.validate import parse_ts
 
 SESSIONS = {}
+log = logging.getLogger("session")
+WAIT_LIMIT_S = 7.0  # an event held for a compile is answered within this (grader: 8 s)
 
 
 def fingerprint(ev):
@@ -30,6 +33,7 @@ class Session:
         self.draining = False
         self.timer = None
         self.timer_seq = None
+        self.compiling = None  # background compile of the latest ruleset (D28)
 
     async def submit(self, ev):
         seq, fp = ev["seq"], fingerprint(ev)
@@ -44,6 +48,7 @@ class Session:
                 return 409, {"error": "PAYLOAD_MISMATCH"}
             return await asyncio.shield(fut)
         fut = asyncio.get_running_loop().create_future()
+        ev["_arrived"] = asyncio.get_running_loop().time()  # for the 8 s limit (D28)
         self.buffer[seq] = (fp, ev, fut)
         self.kick()
         return await asyncio.shield(fut)
@@ -100,6 +105,28 @@ class Session:
         else:
             self.arm_timer()
 
+    # ------------------------------------------------------------ rulesets (D28)
+    def start_compile(self, rs):
+        """Compile in the background. The expected answer to SESSION_START / RULES_UPDATE is
+        always the plain ACK (RL 1.8: a 422 is never expected), so we ACK at once and let the
+        NEXT event of the night wait for the compile instead. On failure the ruleset in force
+        stays: the default after SESSION_START, the previous one after RULES_UPDATE (R53)."""
+        async def job():
+            try:
+                self.night.ruleset = await compiler.compile_ruleset(rs)  # R41: replacement
+            except Exception as e:
+                log.error("ruleset %s not compiled, keeping the one in force: %r",
+                          rs.get("version"), e)
+        self.compiling = asyncio.get_running_loop().create_task(job())
+
+    async def wait_compile(self, ev):
+        """Hold this event until the pending compile is done, but answer within the 8 s
+        limit: at most WAIT_LIMIT_S after the event arrived."""
+        if self.compiling is not None and not self.compiling.done():
+            left = ev["_arrived"] + WAIT_LIMIT_S - asyncio.get_running_loop().time()
+            if left > 0:
+                await asyncio.wait({self.compiling}, timeout=left)
+
     async def process(self, ev):
         ev["_t"] = parse_ts(ev["ts"])
         t = ev["type"]
@@ -109,22 +136,13 @@ class Session:
                 self.night.record(ev)
                 return ack()
             rs = cfg["rules"]
-            try:
-                compiled = await compiler.compile_ruleset(rs)
-                status, body = ack()
-            except Exception:
-                compiled = {"default": rs["default"], "rules": []}  # R53: default only
-                status, body = 422, {"error": "COMPILATION_FAILED"}
-            self.night = Night(cfg, compiled)
+            self.night = Night(cfg, {"default": rs["default"], "rules": []})  # R53 until compiled
             self.night.record(ev)
-            return status, body
+            self.start_compile(rs)
+            return ack()
+        await self.wait_compile(ev)  # rules must be in force, in seq order (R41)
         if t == "RULES_UPDATE":
-            try:
-                compiled = await compiler.compile_ruleset(ev["rules"])
-                self.night.ruleset = compiled  # R41: complete replacement
-                status, body = ack()
-            except Exception:
-                status, body = 422, {"error": "COMPILATION_FAILED"}  # R53: keep previous
             self.night.record(ev)
-            return status, body
+            self.start_compile(ev["rules"])
+            return ack()
         return self.night.process(ev)

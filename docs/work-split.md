@@ -7,8 +7,8 @@ Team target: **top 40 of 600+**. Hard internal deadline: **21:00 BST**, with cod
 | Share | Owner | Scope |
 |---|---|---|
 | **70%** | Lead + Claude (core engine) | everything under `app/`, deploy |
-| **15%** | Member A: issue "Replay harness + adversarial test nights" | `tools/replay.py`, `tests/nights/` |
-| **15%** | zami161: issue "Compiler golden set + submission package" | `tests/compiler_cases/`, README, video |
+| **15%** | Shaheerimam (Member 1): issue #1 "Replay harness + adversarial test nights" | `tools/replay.py`, `tests/nights/` |
+| **15%** | Zami161: issue #2 "Compiler golden set + submission package" | `tests/compiler_cases/`, README, video |
 
 The two 15% tasks depend only on `docs/`, not on our code, so all three streams run in parallel from 18:45.
 
