@@ -4,7 +4,7 @@ A real-time fraud rule engine API for Byte City Bank. It receives a night of ban
 
 **Live URL:** byte-guard.up.railway.app
 **Health check:** `GET /health` → 200 `{"status":"ok"}`
-**Deployed commit:** `5f8614d`
+**Deployed commit:** `b3d8c25`
 
 Built for the RUET CSE Fest 2K27 Byte City AI Hackathon, preliminary round (Mission 01).
 
