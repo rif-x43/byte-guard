@@ -1,0 +1,21 @@
+{
+  "test_id": "COMPLEX-003",
+  "description": "End-to-end compiler test covering multiple interactions between decision points and external facts.",
+  "scope": "General Compiler Logic",
+  "operators": [
+    {"name": "ASTTraversal", "details": "Ensure the Abstract Syntax Tree is correctly generated and traversed."},
+    {"name": "OptimizationPass", "details": "Test that the optimization phase correctly simplifies the code representation."}
+  ],
+  "decision": {
+    "correct_outcome": "The compiler must successfully compile the code without introducing semantic changes, while also confirming that all intended optimizations were applied.",
+    "failure_condition": "Compilation fails, or the output bytecode differs from the expected optimized structure."
+  },
+  "reasons": [
+    {"type": "OptimizationValidation", "explanation": "Verification of complex, non-trivial code transformations."},
+    {"type": "IntegrationCheck", "explanation": "Ensuring the frontend parsing interacts correctly with the backend code generation."}
+  ],
+  "facts": [
+    {"fact_name": "InputComplexity", "value": "Large codebase with nested functions and conditional logic."},
+    {"fact_name": "TargetEnvironment", "value": "Compilation target is a minimal, constrained embedded platform."}
+  ]
+}

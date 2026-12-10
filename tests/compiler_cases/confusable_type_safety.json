@@ -1,0 +1,21 @@
+{
+  "test_id": "CONF-002",
+  "description": "Test case specifically targeting confusable features involving structural and nominal type checking.",
+  "scope": "Confusable Feature",
+  "operators": [
+    {"name": "StructureCompare", "details": "Compares structural equivalence between two different types."},
+    {"name": "NominalCheck", "details": "Verifies type based on declared class name, independent of structure."}
+  ],
+  "decision": {
+    "correct_outcome": "The compiler must correctly distinguish between types that are structurally identical but nominally distinct, based on the project's strict typing rules.",
+    "failure_condition": "The compiler incorrectly treats a nominal type as structurally equivalent to another, leading to unintended behavior."
+  },
+  "reasons": [
+    {"type": "SemanticMismatch", "explanation": "The feature causes confusion because structural compatibility overlaps with nominal identity."},
+    {"type": "SafetyGuard", "explanation": "The compiler must maintain strictness to prevent runtime surprises inherent to language design choices."}
+  ],
+  "facts": [
+    {"fact_name": "TypeDefinition1", "value": "A type defined by its fields but lacking specific inheritance markers."},
+    {"fact_name": "TypeDefinition2", "value": "A type defined by an explicit, unique class name."}
+  ]
+}

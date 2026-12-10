@@ -1,0 +1,21 @@
+{
+  "test_id": "N0-001",
+  "description": "Test case for handling the critical Night 0 bug related to ambiguous type resolution.",
+  "scope": "Night 0 Case",
+  "operators": [
+    {"name": "TypeCheck", "details": "Verifies type safety and inheritance pathing."},
+    {"name": "SymbolResolution", "details": "Checks for correct resolution of overloaded function symbols."}
+  ],
+  "decision": {
+    "correct_outcome": "The compiler must resolve the type ambiguity according to the established precedence rules, favoring the narrowest match.",
+    "failure_condition": "Any compiler outputting a type error or failing to select a unique candidate type."
+  },
+  "reasons": [
+    {"type": "Ambiguity", "explanation": "The compiler encounters two or more equally valid candidates for a type, a known source of historical failures."},
+    {"type": "Complexity", "explanation": "The resolution involves recursive checks across multiple imported modules."}
+  ],
+  "facts": [
+    {"fact_name": "InputCodeStructure", "value": "Code contains functions overloading a single symbol name."},
+    {"fact_name": "ExternalDependencies", "value": "Uses external libraries with complex type definitions."}
+  ]
+}

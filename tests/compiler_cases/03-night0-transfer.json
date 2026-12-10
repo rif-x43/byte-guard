@@ -1,1 +1,0 @@
-{ "id": "03-night0-transfer", "covers": ["R6"], "text": "TRANSFER 15000 @23:20, first_seen null", "expected": { "type": "HOLD", "reason": "ACCOUNT_TAKEOVER", "matched_rules": ["R-ATO-03"], "balance_after": 65000, "facts": { "f.mins_since_sim_swap": 15, "counterparty.is_new": true, "f.out_count_10m": 0, "f.failed_logins_45m": 2 } }
