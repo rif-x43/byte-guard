@@ -169,7 +169,7 @@ def _parse_batch(reply, n):
 
 async def _ask(name, texts, timeout):
     """One provider. Keys are used round-robin; a rate-limited (429) or rejected (401/403)
-    key is skipped for the next one, up to MAX_KEY_TRIES keys, within `timeout`."""
+    key (or a 400) is skipped for the next one, up to MAX_KEY_TRIES keys, within `timeout`."""
     from openai import APIStatusError
     cfg = PROVIDERS[name]
     model = os.environ.get(cfg["model_env"]) or cfg["model"]
@@ -193,9 +193,11 @@ async def _ask(name, texts, timeout):
             )
             break
         except APIStatusError as e:
-            if e.status_code not in (401, 403, 429):
+            # a bad Gemini key comes back as 400, so 400 also moves on to the next key
+            log.warning("%s key #%d of %d: HTTP %s %s", name, i, len(ks), e.status_code,
+                        str(e.message)[:200])  # provider message only, never the key
+            if e.status_code not in (400, 401, 403, 429):
                 raise
-            log.warning("%s key #%d: HTTP %s, trying the next key", name, i, e.status_code)
     if resp is None:
         raise CompileError(f"{name}: no key worked")
     reply = (resp.choices[0].message.content or "").strip()
