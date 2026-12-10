@@ -1,0 +1,20 @@
+{
+  "id": "13-is-missing-device",
+  "covers": [
+    "R60"
+  ],
+  "text": "If the device used is missing or null, hold it for the analysts as an account takeover, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "event.device_id",
+      "op": "is_missing",
+      "value": null
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

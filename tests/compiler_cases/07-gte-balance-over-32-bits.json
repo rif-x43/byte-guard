@@ -1,0 +1,22 @@
+{
+  "id": "07-gte-balance-over-32-bits",
+  "covers": [
+    "R51",
+    "R56",
+    "R78"
+  ],
+  "text": "If what the customer could still spend from the account just before this event is 5000000000 Taka or more, approve it with no fraud reason, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "account.balance",
+      "op": "gte",
+      "value": 5000000000
+    },
+    "then": {
+      "decision": "APPROVE",
+      "reason": "NONE",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

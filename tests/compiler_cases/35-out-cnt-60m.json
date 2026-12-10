@@ -1,0 +1,21 @@
+{
+  "id": "35-out-cnt-60m",
+  "covers": [
+    "R55",
+    "R71"
+  ],
+  "text": "If the account already made 5 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 60 minutes before this one, hold it for the analysts as mule activity, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "f.out_cnt_60m",
+      "op": "gte",
+      "value": 5
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

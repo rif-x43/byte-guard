@@ -1,0 +1,29 @@
+{
+  "id": "58-bills-and-mins-since-out",
+  "covers": [
+    "R55"
+  ],
+  "text": "If both this account already made 3 or more bill payments in the 20 minutes before this one and the latest of this account's outgoing payments (transfers, MFS cash-outs, card payments or bill payments) was 2 minutes ago or less, hold it for the analysts as card testing, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "all": [
+        {
+          "fact": "f.bills_20m",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "fact": "f.mins_since_out",
+          "op": "lte",
+          "value": 2
+        }
+      ]
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "CARD_TESTING",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

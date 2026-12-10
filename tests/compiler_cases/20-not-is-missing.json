@@ -1,0 +1,23 @@
+{
+  "id": "20-not-is-missing",
+  "covers": [
+    "R50",
+    "R60"
+  ],
+  "text": "If it is not the case that the memo the customer wrote on this payment is missing or null, approve it with no fraud reason, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "not": {
+        "fact": "event.memo",
+        "op": "is_missing",
+        "value": null
+      }
+    },
+    "then": {
+      "decision": "APPROVE",
+      "reason": "NONE",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

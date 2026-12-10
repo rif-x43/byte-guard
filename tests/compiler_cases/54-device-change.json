@@ -1,0 +1,30 @@
+{
+  "id": "54-device-change",
+  "covers": [
+    "R55",
+    "R57"
+  ],
+  "text": "If the customer moved the account to a new device 20 minutes ago or less and the new device of that latest device change is equal to \"D-9\", hold it for the analysts as an account takeover, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "all": [
+        {
+          "fact": "f.mins_since_device_change",
+          "op": "lte",
+          "value": 20
+        },
+        {
+          "fact": "f.new_device",
+          "op": "eq",
+          "value": "D-9"
+        }
+      ]
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

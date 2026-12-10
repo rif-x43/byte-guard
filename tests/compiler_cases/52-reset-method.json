@@ -1,0 +1,31 @@
+{
+  "id": "52-reset-method",
+  "covers": [
+    "R57"
+  ],
+  "text": "If the customer's password was reset 30 minutes ago or less and the method of their latest password reset is one of \"CALL_CENTER\", decline it as an account takeover, freeze the account, and don't check any further rules.",
+  "expected": {
+    "when": {
+      "all": [
+        {
+          "fact": "f.mins_since_reset",
+          "op": "lte",
+          "value": 30
+        },
+        {
+          "fact": "f.last_reset_method",
+          "op": "in",
+          "value": [
+            "CALL_CENTER"
+          ]
+        }
+      ]
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": true
+    },
+    "stop": true
+  }
+}

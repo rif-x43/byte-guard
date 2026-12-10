@@ -1,0 +1,31 @@
+{
+  "id": "03-night0-r2-ato-03",
+  "covers": [
+    "R59",
+    "R64",
+    "R68"
+  ],
+  "text": "If the customer has failed to log in 2 or more times in the 45 minutes before this event, and their SIM was swapped 60 minutes ago or less, hold it for the analysts as an account takeover, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "all": [
+        {
+          "fact": "f.failed_logins_45m",
+          "op": "gte",
+          "value": 2
+        },
+        {
+          "fact": "f.mins_since_sim_swap",
+          "op": "lte",
+          "value": 60
+        }
+      ]
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "22-any-one-of-these",
+  "covers": [
+    "R62"
+  ],
+  "text": "Hold it for the analysts as card testing when any one of these is true: the card already made 3 or more card payments of 100 Taka or less in the 10 minutes before this one, or the card already made 5 or more card payments in the 5 minutes before this one. Keep checking the rest.",
+  "expected": {
+    "when": {
+      "any": [
+        {
+          "fact": "f.small_card_10m",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "fact": "f.card_cnt_5m",
+          "op": "gte",
+          "value": 5
+        }
+      ]
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "CARD_TESTING",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

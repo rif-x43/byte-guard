@@ -1,0 +1,29 @@
+{
+  "id": "51-mins-since-login-vs-fail",
+  "covers": [
+    "R55"
+  ],
+  "text": "If both the customer's latest successful login was 10 minutes ago or less and their latest failed login was 5 minutes ago or less, hold it for the analysts as an account takeover, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "all": [
+        {
+          "fact": "f.mins_since_login",
+          "op": "lte",
+          "value": 10
+        },
+        {
+          "fact": "f.mins_since_fail",
+          "op": "lte",
+          "value": 5
+        }
+      ]
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "ACCOUNT_TAKEOVER",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

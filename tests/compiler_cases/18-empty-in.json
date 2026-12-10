@@ -1,0 +1,21 @@
+{
+  "id": "18-empty-in",
+  "covers": [
+    "R49",
+    "R61"
+  ],
+  "text": "If the transfer rail is one of an empty list of values, which is never true, hold it for the analysts as mule activity, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "event.rail",
+      "op": "in",
+      "value": []
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

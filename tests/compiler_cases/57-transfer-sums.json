@@ -1,0 +1,34 @@
+{
+  "id": "57-transfer-sums",
+  "covers": [
+    "R55"
+  ],
+  "text": "Hold it for the analysts as mule activity and keep checking the rest if any one of these is true: the total amount of this account's transfers to payees it had never paid before, in the 90 minutes before this one, is 100000 Taka or more; the largest amount among this account's transfers in the 60 minutes before this one is more than 150000 Taka; or the total amount of the customer's transfers and logins in the 60 minutes before this one is 300000 Taka or more.",
+  "expected": {
+    "when": {
+      "any": [
+        {
+          "fact": "f.out_new_sum_90m",
+          "op": "gte",
+          "value": 100000
+        },
+        {
+          "fact": "f.tr_max_60m",
+          "op": "gt",
+          "value": 150000
+        },
+        {
+          "fact": "f.cust_amt_60m",
+          "op": "gte",
+          "value": 300000
+        }
+      ]
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

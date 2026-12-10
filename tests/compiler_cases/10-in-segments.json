@@ -1,0 +1,24 @@
+{
+  "id": "10-in-segments",
+  "covers": [
+    "R57",
+    "R61"
+  ],
+  "text": "If the customer's segment is one of students or elderly customers, hold it for the analysts as a social engineering scam, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "event.customer.segment",
+      "op": "in",
+      "value": [
+        "STUDENT",
+        "ELDERLY"
+      ]
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

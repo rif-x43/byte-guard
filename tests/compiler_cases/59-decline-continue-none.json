@@ -1,0 +1,20 @@
+{
+  "id": "59-decline-continue-none",
+  "covers": [
+    "R64"
+  ],
+  "text": "Decline it with no fraud reason and keep checking the rest if the payee's bank is equal to \"Bank Of Nowhere\".",
+  "expected": {
+    "when": {
+      "fact": "event.counterparty.bank",
+      "op": "eq",
+      "value": "Bank Of Nowhere"
+    },
+    "then": {
+      "decision": "DECLINE",
+      "reason": "NONE",
+      "freeze": false
+    },
+    "stop": false
+  }
+}

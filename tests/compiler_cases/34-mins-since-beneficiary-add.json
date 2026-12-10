@@ -1,0 +1,20 @@
+{
+  "id": "34-mins-since-beneficiary-add",
+  "covers": [
+    "R76"
+  ],
+  "text": "If the customer added this payee as a beneficiary 30 minutes ago or less, hold it for the analysts as a social engineering scam, and don't check any further rules.",
+  "expected": {
+    "when": {
+      "fact": "counterparty.mins_since_beneficiary_add",
+      "op": "lte",
+      "value": 30
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "SOCIAL_ENGINEERING_SCAM",
+      "freeze": false
+    },
+    "stop": true
+  }
+}

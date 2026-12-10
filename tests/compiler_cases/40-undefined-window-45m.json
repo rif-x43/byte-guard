@@ -1,0 +1,21 @@
+{
+  "id": "40-undefined-window-45m",
+  "covers": [
+    "R52",
+    "D23"
+  ],
+  "text": "If the account already made 2 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 45 minutes before this one, hold it for the analysts as mule activity, and keep checking the rest.",
+  "expected": {
+    "when": {
+      "fact": "UNDEFINED",
+      "op": "gte",
+      "value": 2
+    },
+    "then": {
+      "decision": "HOLD",
+      "reason": "MULE_ACTIVITY",
+      "freeze": false
+    },
+    "stop": false
+  }
+}
