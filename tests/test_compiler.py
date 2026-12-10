@@ -6,7 +6,7 @@ import uuid
 import pytest
 
 from app import compiler, db
-from tests.test_core import client, new_sid, start_event
+from tests.test_core import cashout, client, new_sid, start_event
 
 RULE = {"when": {"fact": "event.amount", "op": "gte", "value": 5},
         "then": {"decision": "HOLD", "reason": "NONE", "freeze": True}, "stop": False}
@@ -33,23 +33,52 @@ def fake_providers(monkeypatch, behaviour):
     return calls
 
 
-def test_R53_all_providers_down_gives_422_not_500(monkeypatch):
+def test_D28_providers_down_still_ack_then_default(monkeypatch):
+    """RL 1.8: the expected answer is always ACK; with no rules every event gets the default."""
     calls = fake_providers(monkeypatch, {})
 
     async def go():
         async with await client() as c:
-            r = await c.post("/decide", json=start_event(new_sid(), [f"new text {uuid.uuid4()}"]))
-            assert (r.status_code, r.json()) == (422, {"error": "COMPILATION_FAILED"})
+            sid = new_sid()
+            r = await c.post("/decide", json=start_event(sid, [f"new text {uuid.uuid4()}"]))
+            assert (r.status_code, r.json()["decision"]) == (200, "ACK")
+            r = await c.post("/decide", json=cashout(sid, 2, 10))
+            assert (r.json()["decision"], r.json()["matched_rules"]) == ("APPROVE", [])
     asyncio.run(go())
-    assert calls == ["groq", "gemini", "deepseek"]
+    assert sorted(calls) == ["deepseek", "gemini", "groq"]  # all asked, in parallel
 
 
-def test_D27_falls_back_to_next_provider(monkeypatch):
+def test_D28_next_event_waits_for_slow_compile(monkeypatch):
+    async def slow(name, texts, timeout):
+        await asyncio.sleep(1.0)
+        return [RULE for _ in texts], name
+    monkeypatch.setattr(compiler, "_ask", slow)
+
+    async def go():
+        async with await client() as c:
+            sid = new_sid()
+            r = await c.post("/decide", json=start_event(sid, [f"slow {uuid.uuid4()}"]))
+            assert r.json()["decision"] == "ACK"  # answered before the compile finished
+            r = await c.post("/decide", json=cashout(sid, 2, 10))
+            assert r.json()["decision"] == "HOLD"  # the rule was in force
+    asyncio.run(go())
+
+
+def test_D27_one_working_provider_is_enough(monkeypatch):
     calls = fake_providers(monkeypatch, {"groq": compiler.CompileError("429"),
                                          "gemini": "not json at all", "deepseek": "ok"})
     text = f"fallback {uuid.uuid4()}"
     got = asyncio.run(compiler.compile_texts([text]))[text]
-    assert got["then"]["decision"] == "HOLD" and calls == ["groq", "gemini", "deepseek"]
+    assert got["then"]["decision"] == "HOLD" and sorted(calls) == ["deepseek", "gemini", "groq"]
+
+
+def test_D27_vote_prefers_majority_then_defined_facts():
+    a = {"when": {"fact": "f.out_count_10m", "op": "gte", "value": 1},
+         "then": {"decision": "HOLD", "reason": "NONE", "freeze": False}, "stop": False}
+    b = dict(a, when={"fact": "UNDEFINED:out_count_10m", "op": "gte", "value": 1})
+    assert compiler._vote([[b], [a]], 1) == [a]          # tie -> the one without UNDEFINED
+    assert compiler._vote([[b], [b], [a]], 1) == [b]     # majority wins
+    assert compiler._vote([[compiler.CompileError("x")], [a]], 1) == [a]
 
 
 def test_D25_one_bad_rule_is_dropped_rest_ack(monkeypatch):

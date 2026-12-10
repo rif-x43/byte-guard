@@ -1,16 +1,16 @@
 """English rule text -> compiled rule. R54-R65, D2, D25, D26, D27.
 
-WHEN this runs: only while handling a SESSION_START or RULES_UPDATE request (the rules arrive
-inside those events, in English, and differ per night). Money events and every other event
-only READ the compiled ruleset already stored on the night (pipeline.py): no LLM call there.
+WHEN this runs: only for a SESSION_START or RULES_UPDATE (the rules arrive inside those events,
+in English, and differ per night), in the background after their ACK (D28). Money events only
+READ the compiled ruleset stored on the night (pipeline.py): no LLM call there.
 
 Lookup order for each rule text:
   1. CACHE (in memory), which is filled at startup from Postgres (db.load_compiled)
-  2. otherwise ONE LLM call for all uncached rules of the ruleset, trying the providers in
-     order (Groq -> Gemini -> DeepSeek, D27) until one gives a usable reply; every rule is
-     checked by validate_rule(), then stored in CACHE + Postgres.
+  2. otherwise ONE LLM call per provider for all uncached rules of the ruleset, sent to all
+     providers in parallel (Groq, Gemini, DeepSeek, D27); every rule is checked by
+     validate_rule(), the answers are voted per rule, then stored in CACHE + Postgres.
 If every provider fails, or a rule's JSON is invalid, that rule is dropped (D25); if no rule of
-the ruleset compiles -> CompileError -> the request answers 422 {"error":"COMPILATION_FAILED"}.
+the ruleset compiles -> CompileError, and the ruleset in force stays (session.py, D28).
 Rule texts come from the grader's rulesets; event data (memos etc.) is never sent to a model.
 """
 import asyncio
@@ -26,7 +26,7 @@ from app.validate import DECISIONS, REASONS
 log = logging.getLogger("compiler")
 
 # All three speak the OpenAI chat API, so one SDK serves them. A provider is used only if its
-# key is set. Order: COMPILER_PROVIDERS (default groq,gemini,deepseek), fastest first.
+# key is set. COMPILER_PROVIDERS (default gemini,groq,deepseek) is the tie-break order.
 PROVIDERS = {
     "groq": {"base_url": "https://api.groq.com/openai/v1", "key": "GROQ_API_KEY",
              "model_env": "GROQ_MODEL", "model": "openai/gpt-oss-120b",
@@ -38,13 +38,14 @@ PROVIDERS = {
                  "model_env": "DEEPSEEK_MODEL", "model": "deepseek-flash",
                  "extra": {"response_format": {"type": "json_object"}}},
 }
-ORDER = [p.strip() for p in os.environ.get("COMPILER_PROVIDERS", "groq,gemini,deepseek").split(",")
+ORDER = [p.strip() for p in os.environ.get("COMPILER_PROVIDERS", "gemini,groq,deepseek").split(",")
          if p.strip() in PROVIDERS]
 
-# The grader gives each request 8 s, compile included (RL 1.8). All provider attempts together
-# must fit in this budget; a provider that isn't the last one gets at most FIRST_TRY_S of it.
-BUDGET_S = float(os.environ.get("COMPILER_BUDGET_S", "6.5"))
-FIRST_TRY_S = float(os.environ.get("COMPILER_FIRST_TRY_S", "4.5"))
+# Compiles run in the background after the ACK (D28); the next event waits at most 7 s for
+# them, so a compile may take longer than one request. After the first valid reply we wait
+# at most SECOND_OPINION_S for a second provider to confirm it.
+BUDGET_S = float(os.environ.get("COMPILER_BUDGET_S", "12"))
+SECOND_OPINION_S = float(os.environ.get("COMPILER_SECOND_OPINION_S", "1.5"))
 INSTRUCTIONS = (Path(__file__).parent / "compiler_prompt.md").read_text(encoding="utf-8")
 OPS = {"eq", "neq", "gt", "gte", "lt", "lte", "in", "not_in", "contains_any", "is_missing"}
 
@@ -171,26 +172,64 @@ async def _ask(name, texts, timeout):
     return _parse_batch(reply, len(texts)), f"{name}/{model}"
 
 
+def _vote(results, n):
+    """Per rule, the answer most providers gave; ties -> one without UNDEFINED facts, then
+    provider order. results: list of per-text lists (compiled rule or CompileError)."""
+    out = []
+    for i in range(n):
+        answers = [r[i] for r in results if not isinstance(r[i], Exception)]
+        if not answers:
+            out.append(CompileError(f"rule {i}: no valid answer"))
+            continue
+        keys = [json.dumps(a, sort_keys=True) for a in answers]
+        best = max(range(len(answers)),
+                   key=lambda j: (keys.count(keys[j]), "UNDEFINED" not in keys[j], -j))
+        out.append(answers[best])
+    return out
+
+
 async def _call_llm(texts, deadline):
-    """Try each provider in order until one returns a usable reply (D27).
-    A 429, 5xx, timeout, network error or bad JSON moves on to the next provider at once.
-    -> (list of compiled rule or CompileError per text, "provider/model")."""
+    """Ask every provider that has a key IN PARALLEL (D27). Stop as soon as two of them agree
+    on every rule; once one valid reply is in, wait at most SECOND_OPINION_S for another.
+    Then vote per rule. -> (list of compiled rule or CompileError per text, "providers")."""
     loop = asyncio.get_running_loop()
     names = available()
     if not names:
         raise CompileError("no compiler API key set (GROQ/GEMINI/DEEPSEEK_API_KEY)")
-    errors = []
-    for i, name in enumerate(names):
-        remaining = deadline - loop.time()
-        if remaining < 1.0:
-            break
-        timeout = remaining if i == len(names) - 1 else min(remaining, FIRST_TRY_S)
-        try:
-            return await asyncio.wait_for(_ask(name, texts, timeout), timeout=timeout)
-        except Exception as e:
-            errors.append(f"{name}: {e!r}")
-            log.warning("compiler provider %s failed: %r", name, e)
-    raise CompileError("all providers failed: " + "; ".join(errors))
+    tasks = {asyncio.ensure_future(_ask(n, texts, max(1.0, deadline - loop.time()))): n
+             for n in names}
+    got, errors, first_ok_at = [], [], None
+    try:
+        pending = set(tasks)
+        while pending:
+            stop_at = deadline if first_ok_at is None else min(deadline, first_ok_at + SECOND_OPINION_S)
+            wait = stop_at - loop.time()
+            if wait <= 0:
+                break
+            done, pending = await asyncio.wait(pending, timeout=wait,
+                                               return_when=asyncio.FIRST_COMPLETED)
+            if not done:
+                break
+            for t in done:
+                try:
+                    parsed, used = t.result()
+                    got.append((parsed, used))
+                    if first_ok_at is None:
+                        first_ok_at = loop.time()
+                except Exception as e:
+                    errors.append(f"{tasks[t]}: {e!r}")
+                    log.warning("compiler provider %s failed: %r", tasks[t], e)
+            if len(got) >= 2:
+                a = [json.dumps(x, sort_keys=True, default=repr) for x in got[0][0]]
+                if any(a == [json.dumps(x, sort_keys=True, default=repr) for x in g[0]]
+                       for g in got[1:]):
+                    break  # two providers agree on everything
+    finally:
+        for t in tasks:
+            t.cancel()
+    if not got:
+        raise CompileError("all providers failed: " + "; ".join(errors))
+    return _vote([g[0] for g in got], len(texts)), "+".join(g[1] for g in got)
 
 
 async def compile_texts(texts):
@@ -220,7 +259,7 @@ async def compile_ruleset(rs):
     """JSON ruleset -> {"default", "rules":[{id, priority, enabled, when, then, stop}]}.
 
     D25: a rule that cannot be compiled is dropped (never matches) instead of failing the
-    whole ruleset; only if NO rule compiles do we raise -> 422 COMPILATION_FAILED.
+    whole ruleset; only if NO rule compiles do we raise (the ruleset in force stays, D28).
     """
     rules = rs["rules"]
     done = await compile_texts([r["text"] for r in rules])
