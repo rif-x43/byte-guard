@@ -10,15 +10,22 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.db import init_db
+from app import compiler, db
 from app.session import SESSIONS, Session
 from app.validate import Invalid, validate_accounts, validate_envelope, validate_fields
 
 
+def load_store():
+    """Startup (background thread): connect to Postgres, then load every rule compiled
+    before a restart into the compiler cache, so Groq is only called for new texts (D26)."""
+    db.init_db()
+    compiler.preload(db.load_compiled())
+
+
 @asynccontextmanager
 async def lifespan(app):
-    # DB setup runs in the background: a slow or down Postgres never delays /health
-    threading.Thread(target=init_db, daemon=True).start()
+    # runs in the background: a slow or down Postgres never delays /health
+    threading.Thread(target=load_store, daemon=True).start()
     yield
 
 
