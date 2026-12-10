@@ -1,0 +1,303 @@
+{
+  "night": "capacity_freeze",
+  "deliveries": [
+    {
+      "event": {
+        "session_id": "T-capacity",
+        "seq": 1,
+        "type": "SESSION_START",
+        "ts": "2026-12-10T22:30:00+06:00",
+        "received_at": "2026-12-10T22:30:01+06:00",
+        "config": {
+          "night_start": "2026-12-10T22:30:00+06:00",
+          "night_end": "2026-12-11T04:00:00+06:00",
+          "hold_capacity_per_hour": 2,
+          "gap_timeout_ms": 1500,
+          "accounts": [
+            {
+              "account_id": "A-1",
+              "customer_id": "C-1",
+              "balance": 300000
+            }
+          ],
+          "rules": {
+            "version": "CF-1",
+            "default": {
+              "decision": "APPROVE",
+              "reason": "NONE"
+            },
+            "rules": [
+              {
+                "id": "R-HOLD",
+                "priority": 10,
+                "enabled": true,
+                "text": "If the amount is at least 20000 Taka, hold it for the analysts as mule activity, and keep checking the rest."
+              }
+            ]
+          }
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": ["NONE"],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-capacity",
+        "seq": 2,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T23:05:00+06:00",
+        "received_at": "2026-12-10T23:05:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 20000,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": ["MULE_ACTIVITY"],
+        "matched_rules": ["R-HOLD"],
+        "actions": [],
+        "balance_after": 280000
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-capacity",
+        "seq": 3,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T23:59:00+06:00",
+        "received_at": "2026-12-10T23:59:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 20000,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": ["MULE_ACTIVITY"],
+        "matched_rules": ["R-HOLD"],
+        "actions": [],
+        "balance_after": 260000
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-capacity",
+        "seq": 4,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-10T23:59:30+06:00",
+        "received_at": "2026-12-10T23:59:31+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 20000,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": ["HOLD_CAPACITY_EXCEEDED"],
+        "matched_rules": ["R-HOLD"],
+        "actions": [],
+        "balance_after": 240000
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-capacity",
+        "seq": 5,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-11T00:05:00+06:00",
+        "received_at": "2026-12-11T00:05:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 20000,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "HOLD",
+        "reason_codes": ["MULE_ACTIVITY"],
+        "matched_rules": ["R-HOLD"],
+        "actions": [],
+        "balance_after": 220000
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-capacity",
+        "seq": 6,
+        "type": "RULES_UPDATE",
+        "ts": "2026-12-11T00:06:00+06:00",
+        "received_at": "2026-12-11T00:06:01+06:00",
+        "rules": {
+          "version": "CF-2",
+          "default": {
+            "decision": "APPROVE",
+            "reason": "NONE"
+          },
+          "rules": [
+            {
+              "id": "R-FREEZE",
+              "priority": 10,
+              "enabled": true,
+              "text": "If the amount is at least 70000 Taka, decline it as an account takeover and freeze the account, and don't check any further rules."
+            }
+          ]
+        }
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "ACK",
+        "reason_codes": ["NONE"],
+        "matched_rules": [],
+        "actions": []
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-capacity",
+        "seq": 7,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-11T00:07:00+06:00",
+        "received_at": "2026-12-11T00:07:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 80000,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": ["ACCOUNT_TAKEOVER"],
+        "matched_rules": ["R-FREEZE"],
+        "actions": [
+          {
+            "type": "FREEZE",
+            "account_id": "A-1"
+          }
+        ],
+        "balance_after": 220000
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-capacity",
+        "seq": 8,
+        "type": "MFS_CASHOUT",
+        "ts": "2026-12-11T00:08:00+06:00",
+        "received_at": "2026-12-11T00:08:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 10000,
+        "agent_id": "AG-1",
+        "geo": "Dhaka"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "DECLINE",
+        "reason_codes": ["ACCOUNT_FROZEN"],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 220000
+      }
+    },
+    {
+      "event": {
+        "session_id": "T-capacity",
+        "seq": 9,
+        "type": "SALARY_CREDIT",
+        "ts": "2026-12-11T00:09:00+06:00",
+        "received_at": "2026-12-11T00:09:01+06:00",
+        "customer": {
+          "id": "C-1",
+          "segment": "GENERAL",
+          "age_band": "26-35",
+          "account_age_days": 100,
+          "last_active_days": 1,
+          "avg_monthly_out": 30000,
+          "home_geo": "Dhaka"
+        },
+        "account_id": "A-1",
+        "amount": 1000,
+        "source": "ACME"
+      },
+      "wave": "seq",
+      "status": 200,
+      "body": {
+        "decision": "APPROVE",
+        "reason_codes": ["NONE"],
+        "matched_rules": [],
+        "actions": [],
+        "balance_after": 221000
+      }
+    }
+  ]
+}
