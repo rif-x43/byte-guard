@@ -2,9 +2,9 @@
 
 A real-time fraud rule engine API for Byte City Bank. It receives a night of banking events one at a time and answers each with APPROVE, HOLD, DECLINE or ACK, using the risk desk's rules written in plain English.
 
-**Live URL:** <LIVE_URL>
+**Live URL:** byte-guard.up.railway.app
 **Health check:** `GET /health` → 200 `{"status":"ok"}`
-**Deployed commit:** `<COMMIT_HASH>`
+**Deployed commit:** `5f8614d`
 
 Built for the RUET CSE Fest 2K27 Byte City AI Hackathon, preliminary round (Mission 01).
 
@@ -107,6 +107,7 @@ All ambiguities and choices are logged in [docs/decisions.md](docs/decisions.md)
 All code was reviewed, and every team member can explain every line.
 
 ## Team
-- <NAME> — <ROLE>
-- <NAME> — <ROLE>
-- <NAME> — <ROLE>
+- <Rifat Ahsan Rif> — <Leader>
+- <Samiya Akther> — <Member>
+- <Shaheer Imam> — <Member>
+- <Zamilur Rahman> — <Member>
