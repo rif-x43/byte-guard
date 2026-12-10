@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: byte-guard
+    runtime: docker
+    region: singapore
+    plan: starter          # always-on; the free plan sleeps (D24)
+    healthCheckPath: /health
+    numInstances: 1        # D3: one instance, state in memory
+    autoDeploy: false      # no redeploys during the 48 h evaluation window
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false        # set in the Render dashboard, never in the repo
