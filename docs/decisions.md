@@ -61,3 +61,6 @@ Seq 6 by hand:
 - `saved_reference: -22500` = −1.5 × 15000. So this transfer was legitimate, and the official rules still hold it. We copy the rules, not the "right" fraud answer (R65).
 
 **No contradiction** found between Night 0 and the PDFs.
+
+## D29: several API keys per provider (decided)
+`GROQ_API_KEY`, `GEMINI_API_KEY` and `DEEPSEEK_API_KEY` may each hold several keys separated by commas, spaces or newlines. The compiler uses them round-robin. A key that gets 429/401/403 is skipped for the next one, up to `COMPILER_MAX_KEY_TRIES` (default 4) within the call's time budget. This spreads the free-tier rate limits. Key values are never logged.

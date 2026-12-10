@@ -109,3 +109,37 @@ def test_D26_store_survives_restart(monkeypatch, tmp_path):
     assert got["then"]["decision"] == "HOLD" and calls == []
     db.init_db()  # second startup on existing tables doesn't crash
     db.engine = None
+
+
+def test_D29_keys_split_and_rotate_past_rate_limit(monkeypatch):
+    """Several comma-separated keys in one env var: split them, skip a 429 key (D29)."""
+    import httpx
+    from types import SimpleNamespace
+    from openai import RateLimitError
+    monkeypatch.setenv("GROQ_API_KEY", "k1, k2\nk3")
+    assert compiler.keys("groq") == ["k1", "k2", "k3"]
+    compiler._next_key.clear()
+    used = []
+
+    class Fake:
+        def __init__(self, key):
+            self.key = key
+            self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
+
+        def with_options(self, **kw):
+            return self
+
+        async def create(self, **kw):
+            used.append(self.key)
+            if self.key == "k1":
+                resp = httpx.Response(429, request=httpx.Request("POST", "http://x"))
+                raise RateLimitError("slow down", response=resp, body=None)
+            msg = SimpleNamespace(content='{"rules": {"0": {"outcome": "APPROVE"}}}')
+            return SimpleNamespace(choices=[SimpleNamespace(message=msg)])
+
+    monkeypatch.setattr(compiler, "client", lambda name, key: Fake(key))
+    monkeypatch.setattr(compiler, "_parse_batch", lambda reply, n: ["ok"])
+    out, who = asyncio.run(compiler._ask("groq", ["x"], 5.0))
+    assert out == ["ok"] and used == ["k1", "k2"]
+    out, who = asyncio.run(compiler._ask("groq", ["x"], 5.0))
+    assert used[-1] == "k3"  # round-robin continues

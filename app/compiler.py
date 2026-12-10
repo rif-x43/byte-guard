@@ -17,6 +17,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 from pathlib import Path
 
 from app import db
@@ -46,6 +47,7 @@ ORDER = [p.strip() for p in os.environ.get("COMPILER_PROVIDERS", "gemini,groq,de
 # at most SECOND_OPINION_S for a second provider to confirm it.
 BUDGET_S = float(os.environ.get("COMPILER_BUDGET_S", "12"))
 SECOND_OPINION_S = float(os.environ.get("COMPILER_SECOND_OPINION_S", "1.5"))
+MAX_KEY_TRIES = int(os.environ.get("COMPILER_MAX_KEY_TRIES", "4"))
 INSTRUCTIONS = (Path(__file__).parent / "compiler_prompt.md").read_text(encoding="utf-8")
 OPS = {"eq", "neq", "gt", "gte", "lt", "lte", "in", "not_in", "contains_any", "is_missing"}
 
@@ -57,18 +59,27 @@ class CompileError(Exception):
     pass
 
 
+def keys(name):
+    """All API keys of a provider. The env var may hold several, separated by commas,
+    spaces or newlines; we rotate through them to spread the free-tier limits (D29)."""
+    raw = os.environ.get(PROVIDERS[name]["key"], "")
+    return [k for k in re.split(r"[,;\s]+", raw) if k]
+
+
 def available():
-    """Providers in order whose API key is set."""
-    return [p for p in ORDER if os.environ.get(PROVIDERS[p]["key"])]
+    """Providers in order that have at least one API key."""
+    return [p for p in ORDER if keys(p)]
 
 
-def client(name):
-    if name not in _clients:
+_next_key = {}
+
+
+def client(name, key):
+    if key not in _clients:
         from openai import AsyncOpenAI
-        cfg = PROVIDERS[name]
-        _clients[name] = AsyncOpenAI(base_url=cfg["base_url"], api_key=os.environ[cfg["key"]],
-                                     max_retries=0, timeout=20.0)
-    return _clients[name]
+        _clients[key] = AsyncOpenAI(base_url=PROVIDERS[name]["base_url"], api_key=key,
+                                    max_retries=0, timeout=20.0)
+    return _clients[key]
 
 
 def preload(compiled_by_text):
@@ -157,15 +168,36 @@ def _parse_batch(reply, n):
 
 
 async def _ask(name, texts, timeout):
+    """One provider. Keys are used round-robin; a rate-limited (429) or rejected (401/403)
+    key is skipped for the next one, up to MAX_KEY_TRIES keys, within `timeout`."""
+    from openai import APIStatusError
     cfg = PROVIDERS[name]
     model = os.environ.get(cfg["model_env"]) or cfg["model"]
-    resp = await client(name).with_options(timeout=timeout).chat.completions.create(
-        model=model,
-        messages=[{"role": "user", "content": _prompt(texts)}],
-        temperature=0,
-        max_completion_tokens=8000,
-        **cfg["extra"],
-    )
+    ks = keys(name)
+    loop = asyncio.get_running_loop()
+    end = loop.time() + timeout
+    resp = None
+    for _ in range(min(MAX_KEY_TRIES, len(ks))):
+        i = _next_key.get(name, 0) % len(ks)
+        _next_key[name] = i + 1
+        left = end - loop.time()
+        if left < 0.5:
+            break
+        try:
+            resp = await client(name, ks[i]).with_options(timeout=left).chat.completions.create(
+                model=model,
+                messages=[{"role": "user", "content": _prompt(texts)}],
+                temperature=0,
+                max_completion_tokens=8000,
+                **cfg["extra"],
+            )
+            break
+        except APIStatusError as e:
+            if e.status_code not in (401, 403, 429):
+                raise
+            log.warning("%s key #%d: HTTP %s, trying the next key", name, i, e.status_code)
+    if resp is None:
+        raise CompileError(f"{name}: no key worked")
     reply = (resp.choices[0].message.content or "").strip()
     if not reply:  # DeepSeek can return blank content when its JSON failed
         raise CompileError("empty reply")
