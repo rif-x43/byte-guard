@@ -1,0 +1,68 @@
+[
+  {
+    "id": "test_combine_01",
+    "input": "A in [1, 2] and (B > C or D <= E)",
+    "expected_rule": "Rule for combined IN and (GT or LTE)",
+    "description": "Test IN combined with OR of GT and LTE"
+  },
+  {
+    "id": "test_combine_02",
+    "input": "A != B and C not in [10, 11]",
+    "expected_rule": "Rule for combined NEQ and NOT_IN",
+    "description": "Test NEQ combined with NOT_IN"
+  },
+  {
+    "id": "test_combine_03",
+    "input": "(A >= B and B <= C) or (D contains_any [X] {Y})",
+    "expected_rule": "Rule for combined (GTE/LTE) and CONTAINS_ANY",
+    "description": "Test combined range check (GTE/LTE) with CONTAINS_ANY"
+  },
+  {
+    "id": "test_combine_04",
+    "input": "A > B and not (C <= D)",
+    "expected_rule": "Rule for combined GT and logical NOT",
+    "description": "Test GT combined with logical negation of LTE"
+  },
+  {
+    "id": "test_combine_05",
+    "input": "X is_missing Z and Y != W",
+    "expected_rule": "Rule for combined IS_MISSING and NEQ",
+    "description": "Test IS_MISSING combined with NEQ"
+  },
+  {
+    "id": "test_combine_06",
+    "input": "A != B or (C in [1,2] and D > E)",
+    "expected_rule": "Rule for combined NEQ and (IN and GT)",
+    "description": "Test NEQ combined with AND of IN and GT"
+  },
+  {
+    "id": "test_combine_07",
+    "input": "(A > B and B > C) or (D contains_any [X] {Y} and E in [3, 4])",
+    "expected_rule": "Rule for deeply combined operators",
+    "description": "Test complex combination of sequential GT and CONTAINS_ANY/IN"
+  },
+  {
+    "id": "test_complex_type_01",
+    "input": "NumericValue == 'StringValue'",
+    "expected_rule": "Rule for specific type coercion (equality)",
+    "description": "Specific test case for string/number equality check"
+  },
+  {
+    "id": "test_complex_type_02",
+    "input": "'StringValue' in [1, 2, 3]",
+    "expected_rule": "Rule for specific type coercion (in)",
+    "description": "Specific test case for string/number 'in' check"
+  },
+  {
+    "id": "test_complex_type_03",
+    "input": "List contains_any [1, 2] {A}",
+    "expected_rule": "Rule for list type check with numbers",
+    "description": "Test contains_any with numerical data types"
+  },
+  {
+    "id": "test_complex_type_04",
+    "input": "VariableX is_missing 'Value'",
+    "expected_rule": "Rule for variable type checking (is_missing)",
+    "description": "Test 'is_missing' check against a string literal"
+  }
+]

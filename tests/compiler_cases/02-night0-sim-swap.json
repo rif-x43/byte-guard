@@ -1,0 +1,1 @@
+{ "id": "02-night0-sim-swap", "covers": ["R5", "D4"], "text": "SIM_SWAP customer @23:05 must be held until seq 3 arrives, then processed after 3 (R5)", "expected": { "type": "ACK", "process_order": "wait_for_seq_3" } }

@@ -1,0 +1,1 @@
+{ "id": "04-strict-neq-string", "covers": ["R50", "R51", "R60"], "text": "If the transfer was sent by something other than RTGS, hold it for the analysts as mule activity, and keep checking the rest.", "expected": { "when": { "fact": "event.rail", "op": "neq", "value": "RTGS" }, "then": { "decision": "HOLD", "reason": "MULE_ACTIVITY", "freeze": false }, "stop": false } }

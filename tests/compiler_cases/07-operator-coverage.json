@@ -1,0 +1,50 @@
+[
+  {
+    "id": "test_gt_01",
+    "input": "A > B",
+    "expected_rule": "Rule for greater than comparison (gt)",
+    "description": "Basic greater than test"
+  },
+  {
+    "id": "test_gte_01",
+    "input": "A >= B",
+    "expected_rule": "Rule for greater than or equal comparison (gte)",
+    "description": "Basic greater than or equal test"
+  },
+  {
+    "id": "test_lt_01",
+    "input": "A < B",
+    "expected_rule": "Rule for less than comparison (lt)",
+    "description": "Basic less than test"
+  },
+  {
+    "id": "test_lte_01",
+    "input": "A <= B",
+    "expected_rule": "Rule for less than or equal comparison (lte)",
+    "description": "Basic less than or equal test"
+  },
+  {
+    "id": "test_in_01",
+    "input": "X in [1, 2, 3]",
+    "expected_rule": "Rule for element in list (in)",
+    "description": "Test if an element is present in a list"
+  },
+  {
+    "id": "test_not_in_01",
+    "input": "Y not in [1, 2, 3]",
+    "expected_rule": "Rule for element not in list (not_in)",
+    "description": "Test if an element is absent from a list"
+  },
+  {
+    "id": "test_contains_any_01",
+    "input": "List contains_any [A, B] {X}",
+    "expected_rule": "Rule for contains any (contains_any)",
+    "description": "Test if a list contains any of the specified elements"
+  },
+  {
+    "id": "test_is_missing_01",
+    "input": "List is_missing Z",
+    "expected_rule": "Rule for element is missing (is_missing)",
+    "description": "Test if an element is not present (equivalent to not_in for single element check, but covering specific operator)"
+  }
+]

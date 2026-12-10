@@ -1,0 +1,1 @@
+{ "id": "05-operator-is-in-list", "covers": ["R61", "R49"], "text": "If the event's entry mode is one of ONLINE or POS, approve it and continue checking.", "expected": { "when": { "fact": "event.entry_mode", "op": "in", "value": ["ONLINE", "POS"] }, "then": { "decision": "APPROVE", "reason_codes": ["NONE"], "matched_rules": ["R-XXX"], "stop": true } }
