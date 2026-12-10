@@ -1,6 +1,6 @@
 ## Replay harness + adversarial test nights (15%)
 
-**Owner:** Member A · **Due:** harness by 19:15, all nights by 20:15, final live run at 20:50 (BST)
+**Owner:** Shaheerimam (Member 1) · **Due:** harness by 19:15, all nights by 20:15, final live run at 20:50 (BST)
 **Files you own:** `tools/replay.py`, `tests/nights/*.json`. Don't edit `app/`.
 
 ### Why

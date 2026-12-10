@@ -4,14 +4,25 @@ We read the raw body ourselves, so FastAPI never sends its own 422 (R20).
 Run with ONE worker (D3): uvicorn app.main:app --workers 1
 """
 import json
+import threading
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from app.db import init_db
 from app.session import SESSIONS, Session
 from app.validate import Invalid, validate_accounts, validate_envelope, validate_fields
 
-app = FastAPI(title="byte-guard Night Watch")
+
+@asynccontextmanager
+async def lifespan(app):
+    # DB setup runs in the background: a slow or down Postgres never delays /health
+    threading.Thread(target=init_db, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="byte-guard Night Watch", lifespan=lifespan)
 
 
 def err(status, code):
